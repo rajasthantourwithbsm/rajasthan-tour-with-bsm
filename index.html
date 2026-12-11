@@ -124,7 +124,16 @@ data-hi="दोस्तों, परिवार और ग्रुप टू
 </div>
 </div>
 </section>
+  <section id="tour-packages" class="section">
+  <div class="container">
+    <h2>Royal Rajasthan Tour Packages</h2>
+    <p>Explore the royal beauty of Rajasthan with BSM.</p>
 
+    <div id="packages-container" class="card-grid">
+      <p>Loading tour packages...</p>
+    </div>
+  </div>
+  </section>
 <section>
 <h2 class="heading" data-en="Why Travel With Us?" data-hi="हमारे साथ यात्रा क्यों करें?">Why Travel With Us?</h2>
 <div class="intro">
@@ -133,7 +142,7 @@ data-hi="✓ राजस्थान टूर की सुविधा">✓ R
 <p data-en="✓ Car and Tempo Traveller options"
 data-hi="✓ कार और टेम्पो ट्रैवलर की सुविधा">✓ Car and Tempo Traveller options</p>
 <p data-en="✓ Personalized travel planning"
-data-hi="✓ आपकी जरूरत के अनुसार यात्रा की योजना">✓ Personalized travel planning</p>
+data-hi="✓ आपकी जरूरत के अनुसार +यात्रा की योजना">✓ Personalized travel planning</p>
 <p data-en="✓ Direct WhatsApp enquiry"
 data-hi="✓ सीधे WhatsApp पर जानकारी">✓ Direct WhatsApp enquiry</p>
 </div>
@@ -167,7 +176,7 @@ document.documentElement.lang=hindi?"hi":"en";
 }
 </script>
 
-</body>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = " https://vwcskftexgqtmkagqhdy.supabase.co/rest/v1/;
@@ -176,8 +185,44 @@ const SUPABASE_KEY = " sb_publishable_Xv2oQ0WQza35osz2mPiLHg_Yertgsuh;
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
-);
+  );
+  async function loadTourPackages() {
+  const container = document.getElementById("packages-container");
+
+  const { data, error } = await supabaseClient
+    .from("tour_packages")
+    .select("*")
+    .eq("is_active", true)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    container.innerHTML = "<p>Packages could not be loaded.</p>";
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.innerHTML = "<p>No tour packages available.</p>";
+    return;
+  }
+
+  container.innerHTML = data.map(pkg => `
+    <div class="card">
+      <h3>${pkg.title}</h3>
+      <p>${pkg.description}</p>
+      <p><strong>Price:</strong> ${
+  pkg.slug === "jaipur-royal-tour"
+    ? "₹3,000–₹5,000 per day (5-seater Sedan, 80 KM / 8 Hours)"
+    : "₹36,000 per person (minimum 2 persons)"
+}</p>
+      <p><strong>Duration:</strong> ${pkg.duration_days} Days</p>
+      <a href="https://wa.me/919694964325?text=${encodeURIComponent("I want to enquire about " + pkg.title)}" target="_blank">
+        Book on WhatsApp
+      </a>
+    </div>
+  `).join("");
+}
+loadTourPackages();
 </script>
-);
-</script>
+</body>
 </html>
