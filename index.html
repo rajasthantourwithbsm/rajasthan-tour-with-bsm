@@ -119,6 +119,9 @@ data-hi="परिवार के साथ घूमने और पर्य
 <div class="card">
 <img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=700&q=80" alt="Tempo Traveller">
 <h3>Tempo Traveller</h3>
+  <div id="vehicles-container" class="card-grid">
+  <p>Loading vehicles...</p>
+</div>
 <p data-en="Convenient group travel for friends, families and Rajasthan tours."
 data-hi="दोस्तों, परिवार और ग्रुप टूर के लिए सुविधाजनक टेम्पो ट्रैवलर।">Convenient group travel for friends, families and Rajasthan tours.</p>
 </div>
@@ -134,6 +137,15 @@ data-hi="दोस्तों, परिवार और ग्रुप टू
     </div>
   </div>
   </section>
+  <section id="gallery" class="section">
+  <div class="container">
+    <h2 class="heading">Our Rajasthan Gallery</h2>
+    <p>Explore the beautiful places of Rajasthan.</p>
+    <div id="gallery-container" class="card-grid">
+      <p>Loading photos...</p>
+    </div>
+  </div>
+</section>
 <section>
 <h2 class="heading" data-en="Why Travel With Us?" data-hi="हमारे साथ यात्रा क्यों करें?">Why Travel With Us?</h2>
 <div class="intro">
@@ -223,6 +235,71 @@ const supabaseClient = window.supabase.createClient(
   `).join("");
 }
 loadTourPackages();
+  async function loadVehicles() {
+  const container = document.getElementById("vehicles-container");
+
+  const { data, error } = await supabaseClient
+    .from("vehicles")
+    .select("*")
+    .eq("is_available", true);
+
+  if (error) {
+    container.innerHTML = "<p>Vehicles could not be loaded.</p>";
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.innerHTML = "<p>No vehicles available.</p>";
+    return;
+  }
+
+  container.innerHTML = data.map(vehicle => `
+    <div class="card">
+      <h3>${vehicle.vehicle_name}</h3>
+      <p>${vehicle.description || ""}</p>
+      <p><strong>Type:</strong> ${vehicle.vehicle_type}</p>
+      <p><strong>Seats:</strong> ${vehicle.seating_capacity}</p>
+      <a href="https://wa.me/919694964325?text=${encodeURIComponent("I want to enquire about " + vehicle.vehicle_name)}" target="_blank">
+        Enquire on WhatsApp
+      </a>
+    </div>
+  `).join("");
+}
+
+loadVehicles();
+  async function loadGallery() {
+  const container = document.getElementById("gallery-container");
+
+  const { data, error } = await supabaseClient
+    .from("gallery")
+    .select("*")
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    container.innerHTML = "<p>Gallery could not be loaded.</p>";
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.innerHTML = "<p>No gallery photos available.</p>";
+    return;
+  }
+
+  container.innerHTML = data.map(photo => `
+    <div class="card">
+      ${photo.image_url
+        ? `<img src="${photo.image_url}" alt="${photo.title}" style="width:100%; border-radius:10px;">`
+        : ""}
+      <h3>${photo.title}</h3>
+      <p>${photo.location || ""}</p>
+      <p>${photo.description || ""}</p>
+    </div>
+  `).join("");
+}
+loadGallery();
 </script>
 </body>
 </html>
