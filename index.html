@@ -48,7 +48,7 @@ nav{width:100%;line-height:2}
 <div class="logo">🐪 RAJASTHAN TOUR WITH BSM</div>
 <nav>
 <a href="#home" data-en="Home" data-hi="होम">Home</a>
-<a href="#packages" data-en="Packages" data-hi="टूर पैकेज">Packages</a>
+<a href="#tour-packages" data-en="Packages" data-hi="टूर पैकेज">Packages</a>
 <a href="#vehicles" data-en="Vehicles" data-hi="गाड़ियां">Vehicles</a>
 <a href="#contact" data-en="Contact" data-hi="संपर्क">Contact</a>
 <button class="lang" onclick="toggleLanguage()">हिंदी / English</button>
@@ -97,42 +97,45 @@ data-hi="सुनहरे रेत के टीले, रेगिस्त
 data-hi="उदयपुर की खूबसूरत झीलें, महल और शानदार नज़ारे देखें।">Discover beautiful lakes, palaces and romantic views in Udaipur.</p>
 </div>
 
-<div class="card">
+  <div class="card">
 <img src="https://images.unsplash.com/photo-1625505826533-5c80aca7d157?auto=format&fit=crop&w=700&q=80" alt="Jodhpur">
 <h3>Jodhpur – Blue City</h3>
 <p data-en="Visit Mehrangarh Fort, blue streets and the royal heritage of Jodhpur."
 data-hi="मेहरानगढ़ किला, नीली गलियां और जोधपुर की शाही विरासत देखें।">Visit Mehrangarh Fort, blue streets and the royal heritage of Jodhpur.</p>
 </div>
-
 </div>
 </section>
-
 <section class="vehicle" id="vehicles">
-<h2 class="heading" data-en="Our Travel Vehicles" data-hi="हमारी यात्रा सुविधाएं">Our Travel Vehicles</h2>
-<div class="cards">
-<div class="card">
-<img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=700&q=80" alt="Tour car">
-<h3 data-en="Comfortable Cars" data-hi="आरामदायक कार">Comfortable Cars</h3>
-<p data-en="Enjoy comfortable private travel for family trips and sightseeing."
-data-hi="परिवार के साथ घूमने और पर्यटन के लिए आरामदायक निजी कार यात्रा।">Enjoy comfortable private travel for family trips and sightseeing.</p>
-</div>
-<div class="card">
-<img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=700&q=80" alt="Tempo Traveller">
-<h3>Tempo Traveller</h3>
-  <div id="vehicles-container" class="card-grid">
-  <p>Loading vehicles...</p>
-</div>
-<p data-en="Convenient group travel for friends, families and Rajasthan tours."
-data-hi="दोस्तों, परिवार और ग्रुप टूर के लिए सुविधाजनक टेम्पो ट्रैवलर।">Convenient group travel for friends, families and Rajasthan tours.</p>
-</div>
-</div>
+  <h2 class="heading" data-en="Our Travel Vehicles" data-hi="हमारी यात्रा सुविधाएं">Our Travel Vehicles</h2>
+
+  <div class="cards">
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=700&q=80" alt="Tour car">
+      <h3 data-en="Comfortable Cars" data-hi="आरामदायक कार">Comfortable Cars</h3>
+      <p data-en="Enjoy comfortable private travel for family trips and sightseeing."
+         data-hi="परिवार के साथ घूमने और पर्यटन के लिए आरामदायक निजी कार यात्रा।">Enjoy comfortable private travel for family trips and sightseeing.</p>
+    </div>
+
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=700&q=80" alt="Tempo Traveller">
+      <h3>Tempo Traveller</h3>
+      <p data-en="Convenient group travel for friends, families and Rajasthan tours."
+         data-hi="दोस्तों, परिवार और ग्रुप टूर के लिए सुविधाजनक टेम्पो ट्रैवलर।">Convenient group travel for friends, families and Rajasthan tours.</p>
+    </div>
+  </div>
+
+  <div id="vehicles-container" class="cards">
+    <p>Loading vehicles...</p>
+  </div>
 </section>
+
+  
   <section id="tour-packages" class="section">
   <div class="container">
     <h2>Royal Rajasthan Tour Packages</h2>
     <p>Explore the royal beauty of Rajasthan with BSM.</p>
 
-    <div id="packages-container" class="card-grid">
+    <div id="packages-container" class="card">
       <p>Loading tour packages...</p>
     </div>
   </div>
@@ -141,7 +144,7 @@ data-hi="दोस्तों, परिवार और ग्रुप टू
   <div class="container">
     <h2 class="heading">Our Rajasthan Gallery</h2>
     <p>Explore the beautiful places of Rajasthan.</p>
-    <div id="gallery-container" class="card-grid">
+    <div id="gallery-container" class="card">
       <p>Loading photos...</p>
     </div>
   </div>
@@ -191,8 +194,8 @@ document.documentElement.lang=hindi?"hi":"en";
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = " https://vwcskftexgqtmkagqhdy.supabase.co/rest/v1/;
-const SUPABASE_KEY = " sb_publishable_Xv2oQ0WQza35osz2mPiLHg_Yertgsuh;
+const SUPABASE_URL = " https://vwcskftexgqtmkagqhdy.supabase.co";
+const SUPABASE_KEY = " sb_publishable_Xv2oQ0WQza35osz2mPiLHg_Yertgsuh";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -224,7 +227,7 @@ const supabaseClient = window.supabase.createClient(
       <p>${pkg.description}</p>
       <p><strong>Price:</strong> ${
   pkg.slug === "jaipur-royal-tour"
-    ? "₹3,000–₹5,000 per day (5-seater Sedan, 80 KM / 8 Hours)"
+    ? "₹3,000–₹4,000 per day (5-seater Sedan, 80 KM / 8 Hours)"
     : "₹36,000 per person (minimum 2 persons)"
 }</p>
       <p><strong>Duration:</strong> ${pkg.duration_days} Days</p>
@@ -288,18 +291,44 @@ loadVehicles();
     return;
   }
 
-  container.innerHTML = data.map(photo => `
-    <div class="card">
-      ${photo.image_url
-        ? `<img src="${photo.image_url}" alt="${photo.title}" style="width:100%; border-radius:10px;">`
-        : ""}
-      <h3>${photo.title}</h3>
-      <p>${photo.location || ""}</p>
-      <p>${photo.description || ""}</p>
-    </div>
-  `).join("");
+  async function loadGallery() {
+  const container = document.getElementById("gallery-container");
+
+  const { data, error } = await supabaseClient
+    .from("gallery")
+    .select("*")
+    .eq("is_active", true)
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    container.innerHTML = "<p>Gallery could not be loaded.</p>";
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.innerHTML = "<p>No gallery photos available.</p>";
+    return;
+  }
+
+  container.innerHTML = data.map(photo => {
+    const photoImage = photo.image_url
+      ? '<img src="' + photo.image_url + '" alt="' + photo.title + '">'
+      : "";
+
+    return `
+      <div class="card">
+        ${photoImage}
+        <h3>${photo.title}</h3>
+        <p>${photo.location || ""}</p>
+        <p>${photo.description || ""}</p>
+      </div>
+    `;
+  }).join("");
 }
+
 loadGallery();
+  
 </script>
 </body>
 </html>
