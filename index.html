@@ -135,17 +135,17 @@ data-hi="मेहरानगढ़ किला, नीली गलिया�
     <h2>Royal Rajasthan Tour Packages</h2>
     <p>Explore the royal beauty of Rajasthan with BSM.</p>
 
-    <div id="packages-container" class="card">
+<div id="packages-container" class="cards">
       <p>Loading tour packages...</p>
     </div>
   </div>
   </section>
   <section id="gallery" class="section">
-  <div class="container">
-    <h2 class="heading">Our Rajasthan Gallery</h2>
-    <p>Explore the beautiful places of Rajasthan.</p>
-    <div id="gallery-container" class="card">
-      <p>Loading photos...</p>
+<div class="container">
+ <h2 class="heading">Our Rajasthan Gallery</h2>
+  <p>Explore the beautiful places of Rajasthan.</p>
+  <div id="gallery-container" class="cards">
+  <p>Loading photos...</p>
     </div>
   </div>
 </section>
@@ -157,7 +157,7 @@ data-hi="✓ राजस्थान टूर की सुविधा">✓ R
 <p data-en="✓ Car and Tempo Traveller options"
 data-hi="✓ कार और टेम्पो ट्रैवलर की सुविधा">✓ Car and Tempo Traveller options</p>
 <p data-en="✓ Personalized travel planning"
-data-hi="✓ आपकी जरूरत के अनुसार +यात्रा की योजना">✓ Personalized travel planning</p>
+data-hi="✓ आपकी जरूरत के अनुसार यात्रा की योजना">✓ Personalized travel planning</p>
 <p data-en="✓ Direct WhatsApp enquiry"
 data-hi="✓ सीधे WhatsApp पर जानकारी">✓ Direct WhatsApp enquiry</p>
 </div>
@@ -169,7 +169,7 @@ data-hi="✓ सीधे WhatsApp पर जानकारी">✓ Direct What
 <p>📍 Jaipur, Rajasthan, India</p>
 <p>📞 +91 9694964325</p>
 <p data-en="Tour Coverage: All Rajasthan"
-data-hi="टूर सुविधा: पूरे राजस्थान में">Tour Coverage: All Rajasthan</p>
+data-hi="टूर सुविधा पूरे राजस्थान में">Tour Coverage: All Rajasthan</p>
 <a class="btn" href="https://wa.me/919694964325?text=Hello%20Rajasthan%20Tour%20with%20BSM" data-en="Chat on WhatsApp" data-hi="WhatsApp पर बात करें">Chat on WhatsApp</a>
 </section>
 
@@ -194,8 +194,8 @@ document.documentElement.lang=hindi?"hi":"en";
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = " https://vwcskftexgqtmkagqhdy.supabase.co";
-const SUPABASE_KEY = " sb_publishable_Xv2oQ0WQza35osz2mPiLHg_Yertgsuh";
+const SUPABASE_URL ="https://vwcskftexgqtmkagqhdy.supabase.co";
+const SUPABASE_KEY ="sb_publishable_Xv2oQ0WQza35osz2mPiLHg_Yertgsuh";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -271,52 +271,32 @@ loadTourPackages();
 }
 
 loadVehicles();
-  async function loadGallery() {
-  const container = document.getElementById("gallery-container");
+async function loadGallery() {
+const container = document.getElementById("gallery-container");
 
-  const { data, error } = await supabaseClient
+const { data, error } = await supabaseClient
     .from("gallery")
     .select("*")
     .eq("is_active", true)
     .order("display_order", { ascending: true });
 
-  if (error) {
+if (error) {
     container.innerHTML = "<p>Gallery could not be loaded.</p>";
-    console.error(error);
+    console.error("Gallery Error:", error);
     return;
   }
 
-  if (!data || data.length === 0) {
+if (!data || data.length === 0) {
     container.innerHTML = "<p>No gallery photos available.</p>";
     return;
   }
 
-  async function loadGallery() {
-  const container = document.getElementById("gallery-container");
-
-  const { data, error } = await supabaseClient
-    .from("gallery")
-    .select("*")
-    .eq("is_active", true)
-    .order("display_order", { ascending: true });
-
-  if (error) {
-    container.innerHTML = "<p>Gallery could not be loaded.</p>";
-    console.error(error);
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    container.innerHTML = "<p>No gallery photos available.</p>";
-    return;
-  }
-
-  container.innerHTML = data.map(photo => {
+container.innerHTML = data.map(photo => {
     const photoImage = photo.image_url
       ? '<img src="' + photo.image_url + '" alt="' + photo.title + '">'
       : "";
 
-    return `
+ return `
       <div class="card">
         ${photoImage}
         <h3>${photo.title}</h3>
@@ -328,7 +308,6 @@ loadVehicles();
 }
 
 loadGallery();
-  
-</script>
+  </script>
 </body>
 </html>
