@@ -211,7 +211,7 @@ const supabaseClient = window.supabase.createClient(
     .order("created_at", { ascending: true });
 
   if (error) {
-    container.innerHTML = "<p>Packages could not be loaded.</p>";
+    container.innerHTML = "<p>Packages Error: " + error.message + "</p>";
     console.error(error);
     return;
   }
