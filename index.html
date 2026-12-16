@@ -223,10 +223,10 @@ const supabaseClient = window.supabase.createClient(
 
   container.innerHTML = data.map(pkg => `
     <div class="card">
-      <h3>${pkg.title}</h3>
-      <p>${pkg.description}</p>
+      <h3>${pkg.Title}</h3>
+      <p>${pkg.Description}</p>
       <p><strong>Price:</strong> ${
-  pkg.slug === "jaipur-royal-tour"
+  pkg.Slug === "jaipur-royal-tour"
     ? "₹3,000–₹4,000 per day (5-seater Sedan, 80 KM / 8 Hours)"
     : "₹36,000 per person (minimum 2 persons)"
 }</p>
