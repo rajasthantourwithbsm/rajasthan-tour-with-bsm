@@ -231,7 +231,7 @@ const supabaseClient = window.supabase.createClient(
     : "₹36,000 per person (minimum 2 persons)"
 }</p>
       <p><strong>Duration:</strong> ${pkg.duration_days} Days</p>
-      <a href="https://wa.me/919694964325?text=${encodeURIComponent("I want to enquire about " + pkg.title)}" target="_blank">
+      <a href="https://wa.me/919694964325?text=${encodeURIComponent("I want to enquire about " + pkg.Title)}" target="_blank">
         Book on WhatsApp
       </a>
     </div>
@@ -242,7 +242,7 @@ async function loadVehicles() {
   const container = document.getElementById("vehicles-container");
 
   const { data, error } = await supabaseClient
-    .from("vehicles")
+    .from("Vehicles")
     .select("*");
 
   if (error) {
@@ -276,7 +276,7 @@ loadVehicles();
   const container = document.getElementById("gallery-container");
 
   const { data, error } = await supabaseClient
-    .from("gallery")
+    .from("Gallery")
     .select("*")
     .eq("Is_active", true)
     .order("Display_order", { ascending: true });
