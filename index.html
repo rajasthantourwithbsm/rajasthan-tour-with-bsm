@@ -238,16 +238,15 @@ const supabaseClient = window.supabase.createClient(
   `).join("");
 }
 loadTourPackages();
-  async function loadVehicles() {
+async function loadVehicles() {
   const container = document.getElementById("vehicles-container");
 
   const { data, error } = await supabaseClient
     .from("vehicles")
-    .select("*")
-    .eq("is_available", true);
+    .select("*");
 
   if (error) {
-    container.innerHTML = "<p>Vehicles could not be loaded.</p>";
+    container.innerHTML = "<p>Vehicles Error: " + error.message + "</p>";
     console.error(error);
     return;
   }
@@ -259,11 +258,12 @@ loadTourPackages();
 
   container.innerHTML = data.map(vehicle => `
     <div class="card">
-      <h3>${vehicle.vehicle_name}</h3>
-      <p>${vehicle.description || ""}</p>
-      <p><strong>Type:</strong> ${vehicle.vehicle_type}</p>
-      <p><strong>Seats:</strong> ${vehicle.seating_capacity}</p>
-      <a href="https://wa.me/919694964325?text=${encodeURIComponent("I want to enquire about " + vehicle.vehicle_name)}" target="_blank">
+      <h3>${vehicle["Vehicle_nsme"] || ""}</h3>
+      <p><strong>Type:</strong> ${vehicle["Vehicle_type"] || ""}</p>
+      <p><strong>Seats:</strong> ${vehicle["Seating_capacity"] || ""}</p>
+      <p><strong>Price per day:</strong> ₹${vehicle["Price_per_day"] || 0}</p>
+      <p><strong>Price per km:</strong> ₹${vehicle["Price_per_km"] || 0}</p>
+      <a href="https://wa.me/919694964325?text=${encodeURIComponent("I want to enquire about " + (vehicle["Vehicle_nsme"] || "vehicle"))}" target="_blank">
         Enquire on WhatsApp
       </a>
     </div>
@@ -271,43 +271,41 @@ loadTourPackages();
 }
 
 loadVehicles();
-async function loadGallery() {
-const container = document.getElementById("gallery-container");
 
-const { data, error } = await supabaseClient
+  async function loadGallery() {
+  const container = document.getElementById("gallery-container");
+
+  const { data, error } = await supabaseClient
     .from("gallery")
     .select("*")
-    .eq("is_active", true)
-    .order("display_order", { ascending: true });
+    .eq("Is_active", true)
+    .order("Display_order", { ascending: true });
 
-if (error) {
-    container.innerHTML = "<p>Gallery could not be loaded.</p>";
+  if (error) {
+    container.innerHTML = "<p>Gallery Error: " + error.message + "</p>";
     console.error("Gallery Error:", error);
     return;
   }
 
-if (!data || data.length === 0) {
+  if (!data || data.length === 0) {
     container.innerHTML = "<p>No gallery photos available.</p>";
     return;
   }
 
-container.innerHTML = data.map(photo => {
-    const photoImage = photo.image_url
-      ? '<img src="' + photo.image_url + '" alt="' + photo.title + '">'
-      : "";
-
- return `
-      <div class="card">
-        ${photoImage}
-        <h3>${photo.title}</h3>
-        <p>${photo.location || ""}</p>
-        <p>${photo.description || ""}</p>
-      </div>
-    `;
-  }).join("");
+  container.innerHTML = data.map(photo => `
+    <div class="card">
+      ${photo["Image_url"]
+        ? `<img src="${photo["Image_url"]}" alt="${photo["Title"] || "Rajasthan tourism"}">`
+        : ""}
+      <h3>${photo["Title"] || ""}</h3>
+      <p>${photo["Location"] || ""}</p>
+      <p>${photo["Description"] || ""}</p>
+    </div>
+  `).join("");
 }
 
 loadGallery();
+
   </script>
 </body>
 </html>
