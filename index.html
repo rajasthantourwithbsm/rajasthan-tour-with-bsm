@@ -261,9 +261,9 @@ async function loadVehicles() {
       <h3>${vehicle["Vehicle_nsme"] || ""}</h3>
       <p><strong>Type:</strong> ${vehicle["Vehicle_type"] || ""}</p>
       <p><strong>Seats:</strong> ${vehicle["Seating_capacity"] || ""}</p>
-      <p><strong>Price per day:</strong> ₹${vehicle["Price_per_day"] || 0}</p>
-      <p><strong>Price per km:</strong> ₹${vehicle["Price_per_km"] || 0}</p>
-      <a href="https://wa.me/919694964325?text=${encodeURIComponent("I want to enquire about " + (vehicle["Vehicle_nsme"] || "vehicle"))}" target="_blank">
+      <p><strong>Price per day:</strong> ₹${vehicle.price_per_day_min}–₹${vehicle.price_per_day_max}</p>
+      <p><strong>Price per km:</strong> ₹${vehicle.price_per_km_min}–₹${vehicle.price_per_km_max}</p>
+       <a href="https://wa.me/919694964325?text=${encodeURIComponent("I want to enquire about " + (vehicle["Vehicle_nsme"] || "vehicle"))}" target="_blank">
         Enquire on WhatsApp
       </a>
     </div>
