@@ -256,7 +256,7 @@ async function loadVehicles() {
     return;
   }
 
-  container.innerHTML = data.map(vehicle => `
+  container.innerHTML = data.sort((a, b) => Number(a["Seating_capacity"] || 0) - Number(b["Seating_capacity"] || 0)).map(vehicle => `
     <div class="card">
       <h3>${vehicle["Vehicle_nsme"] || ""}</h3>
       <p><strong>Type:</strong> ${vehicle["Vehicle_type"] || ""}</p>
