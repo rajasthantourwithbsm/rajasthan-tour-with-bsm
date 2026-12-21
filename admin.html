@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSM Admin Login</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f5eee8;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+.login-box {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  width: 85%;
+  max-width: 360px;
+  text-align: center;
+  box-shadow: 0 4px 18px #0002;
+}
+h2 { color: #741c28; }
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  box-sizing: border-box;
+  border-radius: 6px;
+}
+input { border: 1px solid #bbb; }
+button {
+  background: #741c28;
+  color: white;
+  border: 0;
+  font-weight: bold;
+}
+#message { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="login-box">
+  <h2>BSM Admin Login</h2>
+  <input type="email" id="email" placeholder="Admin Email">
+  <input type="password" id="password" placeholder="Password">
+  <button onclick="adminLogin()">Login</button>
+  <p id="message"></p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://vwcskftexgqtmkagqhdy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Xv2oQ0WQza35osz2mPiLHg_Yertgsuh";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function adminLogin() {
+  const message = document.getElementById("message");
+  message.textContent = "Checking login...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: document.getElementById("email").value.trim(),
+    password: document.getElementById("password").value
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  const { data: admin, error: adminError } = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+
+  if (adminError || !admin) {
+    await db.auth.signOut();
+    message.textContent = "Access denied. Admin only.";
+    return;
+  }
+
+  message.textContent = "Admin login successful!";
+}
+</script>
+
+</body>
+</html>
