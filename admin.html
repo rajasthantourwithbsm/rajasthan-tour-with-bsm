@@ -83,7 +83,9 @@ async function adminLogin() {
 
   if (adminError || !admin) {
     await db.auth.signOut();
-    message.textContent = "Access denied. Admin only.";
+    message.textContent = adminError
+  ? "Admin check error: " + adminError.message
+  : "Access denied. Admin only.";
     return;
   }
 
