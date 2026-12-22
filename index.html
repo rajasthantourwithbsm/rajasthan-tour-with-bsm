@@ -299,6 +299,95 @@ loadVehicles();
 }
 
 loadGallery();
+  // Load website settings from Supabase
+async function loadWebsiteSettings() {
+  const { data, error } = await supabaseClient
+    .from('site_settings')
+    .select('setting_key, setting_value');
+
+  if (error) {
+    console.error('Website settings error:', error);
+    return;
+  }
+
+  const settings = {};
+  data.forEach(item => {
+    settings[item.setting_key] = item.setting_value;
+  });
+
+  // Update website title
+  if (settings.website_title) {
+    document.title = settings.website_title;
+  }
+
+  // Update SEO description
+  if (settings.meta_description) {
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'description';
+      document.head.appendChild(meta);
+    }
+    meta.content = settings.meta_description;
+  }
+
+  // Update SEO keywords
+  if (settings.seo_keywords) {
+    let meta = document.querySelector('meta[name="keywords"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'keywords';
+      document.head.appendChild(meta);
+    }
+    meta.content = settings.seo_keywords;
+  }
+
+  // Update Google verification
+  if (settings.google_site_verification) {
+    let meta = document.querySelector('meta[name="google-site-verification"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'google-site-verification';
+      document.head.appendChild(meta);
+    }
+    meta.content = settings.google_site_verification;
+  }
+
+  // Update WhatsApp links
+  if (settings.whatsapp_number) {
+    const number = settings.whatsapp_number.replace(/\D/g, '');
+
+    document.querySelectorAll('a[href*="wa.me/"], a[href*="api.whatsapp.com/send"]').forEach(link => {
+      const oldUrl = new URL(link.href);
+      link.href = `https://wa.me/${number}${oldUrl.search}`;
+    });
+  }
+
+  // Update phone links
+  if (settings.contact_phone) {
+    document.querySelectorAll('a[href^="tel:"]').forEach(link => {
+      link.href = `tel:${settings.contact_phone.replace(/\s/g, '')}`;
+    });
+  }
+
+  // Google Analytics
+  const gaId = settings.google_analytics_id;
+  if (gaId && /^G-[A-Z0-9]+$/i.test(gaId) && !document.getElementById('google-analytics')) {
+    const script = document.createElement('script');
+    script.id = 'google-analytics';
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+    document.head.appendChild(script);
+
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    window.gtag = gtag;
+    gtag('js', new Date());
+    gtag('config', gaId);
+  }
+}
+
+loadWebsiteSettings();
 
   </script>
 </body>
