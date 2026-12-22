@@ -2,96 +2,489 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BSM Admin Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSM Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f5eee8;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  margin: 0;
-}
-.login-box {
-  background: white;
-  padding: 30px;
-  border-radius: 12px;
-  width: 85%;
-  max-width: 360px;
-  text-align: center;
-  box-shadow: 0 4px 18px #0002;
-}
-h2 { color: #741c28; }
-input, button {
-  width: 100%;
-  padding: 13px;
-  margin: 9px 0;
-  box-sizing: border-box;
-  border-radius: 6px;
-}
-input { border: 1px solid #bbb; }
-button {
-  background: #741c28;
-  color: white;
-  border: 0;
-  font-weight: bold;
-}
-#message { font-size: 14px; }
+*{box-sizing:border-box}
+body{margin:0;background:#f7f1e9;color:#38252a;font-family:Arial,sans-serif}
+header{background:#741c28;color:white;padding:20px;text-align:center;border-bottom:4px solid #b58a35}
+header h2{margin:0}
+header p{margin:7px 0 0}
+.container{max-width:1200px;margin:auto;padding:16px}
+.panel{background:white;padding:18px;border-radius:12px;margin:14px 0;box-shadow:0 3px 14px #0001}
+.hidden{display:none!important}
+h3{color:#741c28}
+input,textarea,select{width:100%;padding:11px;margin:7px 0 13px;border:1px solid #ccc;border-radius:6px;font-size:15px}
+textarea{min-height:85px}
+label{font-size:13px;font-weight:bold}
+button{background:#741c28;color:white;border:0;padding:11px 15px;border-radius:6px;margin:4px;cursor:pointer;font-weight:bold}
+button.gold{background:#b58a35}
+button.red{background:#a83232}
+button.gray{background:#666}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin:15px 0}
+nav button{flex:1;min-width:110px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#fff;border-left:5px solid #b58a35;padding:16px;border-radius:9px}
+.stat strong{font-size:25px;color:#741c28;display:block;margin-top:8px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:600px}
+th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:13px}
+th{background:#f5eee8;color:#741c28}
+.actions{white-space:nowrap}
+#message,.notice{color:#741c28;font-weight:bold}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.small{font-size:12px;color:#666}
+a{color:#741c28}
+@media(max-width:600px){.container{padding:8px}.panel{padding:12px}nav button{min-width:95px;font-size:12px}}
 </style>
 </head>
 <body>
 
-<div class="login-box">
-  <h2>BSM Admin Login</h2>
-  <input type="email" id="email" placeholder="Admin Email">
-  <input type="password" id="password" placeholder="Password">
-  <button onclick="adminLogin()">Login</button>
-  <p id="message"></p>
+<header>
+<h2>RAJASTHAN TOUR WITH BSM</h2>
+<p>Royal Maroon & Gold | Admin Dashboard</p>
+</header>
+
+<div class="container">
+
+<div id="loginBox" class="panel" style="max-width:420px;margin:45px auto">
+<h3>Admin Login</h3>
+<label>Email</label>
+<input id="email" type="email" placeholder="Admin email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Password">
+<button onclick="adminLogin()">Login</button>
+<p id="message"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+
+<div class="panel">
+<strong>Welcome to BSM Admin</strong>
+<button class="red" style="float:right" onclick="logout()">Logout</button>
+<div style="clear:both"></div>
+</div>
+
+<div class="grid" id="stats"></div>
+
+<nav id="menu"></nav>
+
+<div class="panel">
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap">
+<h3 id="sectionTitle">Tour Packages</h3>
+<button class="gold" id="addButton" onclick="addRecord()">+ Add New</button>
+</div>
+<input id="search" placeholder="Search records..." oninput="renderTable()">
+<p id="info" class="small"></p>
+<div class="table-wrap">
+<table>
+<thead id="tableHead"></thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+</div>
+
+<div class="panel hidden" id="editor">
+<h3 id="editorTitle">Add Record</h3>
+<div id="fields" class="formgrid"></div>
+<button class="gold" onclick="saveRecord()">Save Record</button>
+<button class="gray" onclick="closeEditor()">Cancel</button>
+<p id="formMessage"></p>
+</div>
+
+<div class="panel hidden" id="settingsPanel">
+<h3>Website Settings</h3>
+<p class="small">Change website information here. Save settings to Supabase.</p>
+
+<label>Website Name / Title</label>
+<input id="setting_website_title" placeholder="Rajasthan Tour with BSM">
+
+<label>WhatsApp Number (international format, digits only)</label>
+<input id="setting_whatsapp_number" placeholder="919694964325">
+<p class="small">Example: 919694964325 (no + sign or spaces)</p>
+
+<label>Contact Phone</label>
+<input id="setting_contact_phone" placeholder="+91 9694964325">
+
+<label>Office Address</label>
+<textarea id="setting_office_address" placeholder="Jaipur, Rajasthan, India"></textarea>
+
+<label>SEO Meta Description</label>
+<textarea id="setting_meta_description" placeholder="Rajasthan tour packages, Jaipur sightseeing, Jaisalmer desert tours..."></textarea>
+
+<label>SEO Keywords</label>
+<textarea id="setting_seo_keywords" placeholder="Rajasthan tour, Jaipur tour, Jaisalmer tour..."></textarea>
+
+<label>Google Search Console Verification Code</label>
+<input id="setting_google_site_verification" placeholder="Verification code only">
+
+<label>Google Analytics Measurement ID</label>
+<input id="setting_google_analytics_id" placeholder="G-XXXXXXXXXX">
+
+<button class="gold" onclick="saveSettings()">Save Website Settings</button>
+<p id="settingsMessage"></p>
+</div>
+
+</div>
 </div>
 
 <script>
-const SUPABASE_URL = "https://vwcskftexgqtmkagqhdy.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Xv2oQ0WQza35osz2mPiLHg_Yertgsuh";
+const SUPABASE_URL="https://vwcskftexgqtmkagqhdy.supabase.co";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+// Apni saved Supabase Publishable Key yahan paste karein:
+const SUPABASE_KEY="sb_publishable_Xv2oQ0WQza35osz2mPiLHg_Yertgsuh";
 
-async function adminLogin() {
-  const message = document.getElementById("message");
-  message.textContent = "Checking login...";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email: document.getElementById("email").value.trim(),
-    password: document.getElementById("password").value
-  });
+const sections={
+ packages:{
+  title:"Tour Packages",table:"tour_packages",
+  fields:[
+   ["Title","text"],["Slug","text"],["Description","textarea"],
+   ["Price","number"],["Duration -day","number"],
+   ["Image_url","text"],["Is_active","boolean"]
+  ],
+  columns:["Title","Price","Duration -day","Is_active"]
+ },
+ vehicles:{
+  title:"Vehicles",table:"Vehicles",
+  fields:[
+   ["Vehicle_nsme","text"],["Vehicle_type","text"],
+   ["Seating_capacity","number"],["Price_per_day","number"],
+   ["Price_per_km","number"],["price_per_day_min","number"],
+   ["price_per_day_max","number"],["price_per_km_min","number"],
+   ["price_per_km_max","number"],["Image_url","text"],
+   ["Description","textarea"],["Is_available","boolean"]
+  ],
+  columns:["Vehicle_nsme","Vehicle_type","Seating_capacity","Is_available"]
+ },
+ gallery:{
+  title:"Gallery",table:"Gallery",
+  fields:[
+   ["Title","text"],["Image_url","text"],["Category","text"],
+   ["Location","text"],["Description","textarea"],
+   ["Display_order","number"],["Is_active","boolean"]
+  ],
+  columns:["Title","Category","Location","Is_active"]
+ },
+ hotels:{
+  title:"Hotels",table:"Hotels",
+  fields:[
+   ["Hotel_name","text"],["City","text"],["Address","text"],
+   ["Phone","text"],["Price_per_night","number"],
+   ["Star_rating","number"],["Room_type","text"],
+   ["Image_url","text"],["Description","textarea"],
+   ["Is_active","boolean"]
+  ],
+  columns:["Hotel_name","City","Price_per_night","Is_active"]
+ },
+ bookings:{
+  title:"Bookings",table:"bookings",readonly:true,
+  fields:[["Status","text"]],
+  columns:["Customer_name","Phone","Email","Travel_date","Guests","Status"]
+ },
+ enquiries:{
+  title:"Enquiries",table:"Enquires",readonly:true,
+  fields:[["Status","text"]],
+  columns:["Customer_name","Phone","Email","Subject","Status"]
+ }
+};
 
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
+let currentSection="packages";
+let records=[];
+let editingId=null;
 
-  const { data: admin, error: adminError } = await db
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id", data.user.id)
-    .maybeSingle();
+const settingKeys=[
+ "website_title","whatsapp_number","contact_phone","office_address",
+ "meta_description","seo_keywords","google_site_verification",
+ "google_analytics_id"
+];
 
-  if (adminError || !admin) {
-    await db.auth.signOut();
-    message.textContent = adminError
-  ? "Admin check error: " + adminError.message
-  : "Access denied. Admin only.";
-    return;
-  }
-
-  message.textContent = "Admin login successful!";
+async function checkAdmin(user){
+ const {data,error}=await db.from("admin_users")
+  .select("user_id").eq("user_id",user.id).maybeSingle();
+ if(error||!data){
+  await db.auth.signOut();
+  return false;
+ }
+ return true;
 }
-</script>
 
+async function adminLogin(){
+ const msg=document.getElementById("message");
+ msg.textContent="Checking login...";
+ const {data,error}=await db.auth.signInWithPassword({
+  email:document.getElementById("email").value.trim(),
+  password:document.getElementById("password").value
+ });
+ if(error){msg.textContent=error.message;return;}
+ if(!await checkAdmin(data.user)){
+  msg.textContent="Admin access denied. Check admin account permissions.";
+  return;
+ }
+ openDashboard();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("loginBox").classList.remove("hidden");
+ document.getElementById("password").value="";
+ document.getElementById("message").textContent="Logged out.";
+}
+
+function openDashboard(){
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ makeMenu();
+ loadStats();
+ loadSection("packages");
+}
+
+function makeMenu(){
+ const menu=document.getElementById("menu");
+ menu.innerHTML="";
+ Object.keys(sections).forEach(key=>{
+  const b=document.createElement("button");
+  b.textContent=sections[key].title;
+  b.onclick=()=>loadSection(key);
+  menu.appendChild(b);
+ });
+ const settings=document.createElement("button");
+ settings.textContent="Website Settings";
+ settings.className="gold";
+ settings.onclick=showSettings;
+ menu.appendChild(settings);
+}
+
+async function loadStats(){
+ const keys=[
+  ["Packages","tour_packages"],
+  ["Vehicles","Vehicles"],
+  ["Hotels","Hotels"],
+  ["Gallery","Gallery"],
+  ["Bookings","bookings"],
+  ["Enquiries","Enquires"]
+ ];
+ const container=document.getElementById("stats");
+ container.innerHTML="";
+ for(const [label,table] of keys){
+  const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
+  const card=document.createElement("div");
+  card.className="stat";
+  const name=document.createElement("span");
+  name.textContent=label;
+  const number=document.createElement("strong");
+  number.textContent=error?"—":count;
+  card.append(name,number);
+  container.appendChild(card);
+ }
+}
+
+async function loadSection(key){
+ currentSection=key;
+ const config=sections[key];
+ document.getElementById("sectionTitle").textContent=config.title;
+ document.getElementById("addButton").classList.toggle("hidden",!!config.readonly);
+ document.getElementById("editor").classList.add("hidden");
+ document.getElementById("settingsPanel").classList.add("hidden");
+ document.getElementById("search").value="";
+ document.getElementById("info").textContent="Loading records...";
+ const {data,error}=await db.from(config.table).select("*").order("created_at",{ascending:false});
+ if(error){
+  document.getElementById("info").textContent="Database error: "+error.message;
+  return;
+ }
+ records=data||[];
+ document.getElementById("info").textContent=records.length+" records found.";
+ renderTable();
+}
+
+function renderTable(){
+ const config=sections[currentSection];
+ const term=document.getElementById("search").value.toLowerCase();
+ const head=document.getElementById("tableHead");
+ const body=document.getElementById("tableBody");
+ head.innerHTML="";
+ body.innerHTML="";
+ const hr=document.createElement("tr");
+ [...config.columns,"Actions"].forEach(c=>{
+  const th=document.createElement("th");
+  th.textContent=c;
+  hr.appendChild(th);
+ });
+ head.appendChild(hr);
+
+ records.filter(r=>config.columns.some(c=>String(r[c]??"").toLowerCase().includes(term)))
+ .forEach(record=>{
+  const tr=document.createElement("tr");
+  config.columns.forEach(c=>{
+   const td=document.createElement("td");
+   td.textContent=record[c]===null||record[c]===undefined?"":String(record[c]);
+   tr.appendChild(td);
+  });
+  const td=document.createElement("td");
+  td.className="actions";
+  const edit=document.createElement("button");
+  edit.textContent="Edit";
+  edit.onclick=()=>editRecord(record.id);
+  td.appendChild(edit);
+  if(!config.readonly){
+   const del=document.createElement("button");
+   del.textContent="Delete";
+   del.className="red";
+   del.onclick=()=>deleteRecord(record.id);
+   td.appendChild(del);
+  }
+  tr.appendChild(td);
+  body.appendChild(tr);
+ });
+}
+
+function addRecord(){
+ editingId=null;
+ document.getElementById("editorTitle").textContent="Add "+sections[currentSection].title;
+ makeFields({});
+ document.getElementById("editor").classList.remove("hidden");
+}
+
+function editRecord(id){
+ const record=records.find(r=>r.id===id);
+ if(!record)return;
+ editingId=id;
+ document.getElementById("editorTitle").textContent="Edit Record";
+ makeFields(record);
+ document.getElementById("editor").classList.remove("hidden");
+}
+
+function makeFields(record){
+ const holder=document.getElementById("fields");
+ holder.innerHTML="";
+ sections[currentSection].fields.forEach(([name,type])=>{
+  const wrap=document.createElement("div");
+  const label=document.createElement("label");
+  label.textContent=name;
+  wrap.appendChild(label);
+  let input;
+  if(type==="textarea")input=document.createElement("textarea");
+  else if(type==="boolean"){
+   input=document.createElement("select");
+   input.innerHTML='<option value="true">True</option><option value="false">False</option>';
+  }else{
+   input=document.createElement("input");
+   input.type=type;
+  }
+  input.id="field_"+name;
+  input.value=type==="boolean"?String(record[name]??true):(record[name]??"");
+  wrap.appendChild(input);
+  holder.appendChild(wrap);
+ });
+}
+
+async function saveRecord(){
+ const config=sections[currentSection];
+ const payload={};
+ config.fields.forEach(([name,type])=>{
+  const input=document.getElementById("field_"+name);
+  if(type==="boolean")payload[name]=input.value==="true";
+  else if(type==="number")payload[name]=input.value===""?null:Number(input.value);
+  else payload[name]=input.value;
+ });
+
+ // Keep existing duplicate package columns synchronized.
+ if(currentSection==="packages"){
+  payload.image_url=payload.Image_url;
+  payload.is_active=payload.Is_active;
+  payload.duration_days=payload["Duration -day"];
+ }
+
+ const msg=document.getElementById("formMessage");
+ msg.textContent="Saving...";
+ let result;
+ if(editingId)result=await db.from(config.table).update(payload).eq("id",editingId);
+ else result=await db.from(config.table).insert(payload);
+
+ if(result.error){msg.textContent="Save error: "+result.error.message;return;}
+ closeEditor();
+ await loadSection(currentSection);
+ await loadStats();
+}
+
+async function deleteRecord(id){
+ if(!confirm("Are you sure you want to permanently delete this record?"))return;
+ const {error}=await db.from(sections[currentSection].table).delete().eq("id",id);
+ if(error){alert("Delete error: "+error.message);return;}
+ await loadSection(currentSection);
+ await loadStats();
+}
+
+function closeEditor(){
+ document.getElementById("editor").classList.add("hidden");
+}
+
+async function showSettings(){
+ document.getElementById("sectionTitle").textContent="Website Settings";
+ document.getElementById("addButton").classList.add("hidden");
+ document.getElementById("editor").classList.add("hidden");
+ document.getElementById("settingsPanel").classList.remove("hidden");
+ document.getElementById("tableHead").innerHTML="";
+ document.getElementById("tableBody").innerHTML="";
+ document.getElementById("info").textContent="";
+ document.getElementById("search").classList.add("hidden");
+ document.getElementById("settingsMessage").textContent="Loading settings...";
+
+ const {data,error}=await db.from("site_settings")
+  .select("setting_key,setting_value");
+
+ if(error){
+  document.getElementById("settingsMessage").textContent="Settings error: "+error.message;
+  return;
+ }
+
+ const values={};
+ (data||[]).forEach(row=>values[row.setting_key]=row.setting_value);
+
+ settingKeys.forEach(key=>{
+  document.getElementById("setting_"+key).value=values[key]||"";
+ });
+ document.getElementById("settingsMessage").textContent="Settings loaded.";
+}
+
+async function saveSettings(){
+ const msg=document.getElementById("settingsMessage");
+ msg.textContent="Saving settings...";
+ const rows=settingKeys.map(key=>({
+  setting_key:key,
+  setting_value:document.getElementById("setting_"+key).value.trim(),
+  updated_at:new Date().toISOString()
+ }));
+
+ const whatsapp=document.getElementById("setting_whatsapp_number").value.trim();
+ if(!/^[0-9]{10,15}$/.test(whatsapp)){
+  msg.textContent="Please enter WhatsApp number with country code, digits only.";
+  return;
+ }
+
+ const {error}=await db.from("site_settings")
+  .upsert(rows,{onConflict:"setting_key"});
+
+ if(error){
+  msg.textContent="Save error: "+error.message;
+  return;
+ }
+ msg.textContent="Website settings saved successfully!";
+}
+
+async function restoreSession(){
+ const {data}=await db.auth.getSession();
+ if(data.session&&await checkAdmin(data.session.user)){
+  openDashboard();
+ }
+}
+
+document.getElementById("search").classList.remove("hidden");
+restoreSession();
+</script>
 </body>
 </html>
