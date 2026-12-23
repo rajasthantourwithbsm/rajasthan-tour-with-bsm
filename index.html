@@ -268,6 +268,66 @@ const supabaseClient = window.supabase.createClient(
   `).join("");
 }
 loadTourPackages();
+// Load packages in booking form
+async function loadBookingPackages() {
+  const select = document.getElementById("booking-package");
+
+  const { data, error } = await supabaseClient
+    .from("tour_packages")
+    .select("id, Title");
+
+  if (error) {
+    console.error("Booking packages error:", error);
+    return;
+  }
+
+  data.forEach(pkg => {
+    const option = document.createElement("option");
+    option.value = pkg.id;
+    option.textContent = pkg.Title;
+    select.appendChild(option);
+  });
+}
+
+loadBookingPackages();
+
+// Submit online booking
+document.getElementById("booking-form").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const result = document.getElementById("booking-result");
+  const submitButton = this.querySelector('button[type="submit"]');
+
+  submitButton.disabled = true;
+  result.textContent = "Submitting booking...";
+
+  const booking = {
+    Customer_name: document.getElementById("booking-name").value.trim(),
+    Phone: document.getElementById("booking-phone").value.trim(),
+    Email: document.getElementById("booking-email").value.trim() || null,
+    Package_id: document.getElementById("booking-package").value,
+    Travel_date: document.getElementById("booking-date").value,
+    Guests: Number(document.getElementById("booking-guests").value),
+    Vehicle_type: document.getElementById("booking-vehicle").value,
+    Message: document.getElementById("booking-message").value.trim() || null,
+    Status: "Pending"
+  };
+
+  const { error } = await supabaseClient
+    .from("bookings")
+    .insert([booking]);
+
+  if (error) {
+    result.textContent = "Booking failed: " + error.message;
+    console.error(error);
+  } else {
+    result.textContent = "Booking submitted successfully! Thank you.";
+    this.reset();
+  }
+
+  submitButton.disabled = false;
+});
+  
 async function loadVehicles() {
   const container = document.getElementById("vehicles-container");
 
