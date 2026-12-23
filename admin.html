@@ -331,6 +331,25 @@ function renderTable(){
   edit.onclick=()=>editRecord(record.id);
   td.appendChild(edit);
   if(!config.readonly){
+   if(currentSection==="bookings"){
+   const wa=document.createElement("button");
+   wa.textContent="WhatsApp Confirmation";
+   wa.className="green";
+   wa.onclick=()=>{
+    const phone=String(record.Phone||"").replace(/\D/g,"");
+    const message=`Hello ${record.Customer_name},
+
+Your Rajasthan Tour with BSM booking is confirmed!
+
+Travel Date: ${record.Travel_date}
+Guests: ${record.Guests}
+Status: Confirmed
+
+Thank you for choosing Rajasthan Tour with BSM.`;
+    window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent(message),"_blank");
+   };
+   td.appendChild(wa);
+  }
    const del=document.createElement("button");
    del.textContent="Delete";
    del.className="red";
