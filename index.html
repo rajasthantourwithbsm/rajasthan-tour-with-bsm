@@ -150,7 +150,50 @@ data-hi="✓ सीधे WhatsApp पर जानकारी">✓ Direct What
 </div>
 </section>
 
-<section class="contact" id="contact">
+<section id="online-booking">
+  <h2 class="heading">Online Tour Booking / ऑनलाइन टूर बुकिंग</h2>
+
+  <div class="card">
+    <form id="booking-form">
+
+      <label>Full Name / पूरा नाम *</label>
+      <input type="text" id="booking-name" required>
+
+      <label>Mobile Number / मोबाइल नंबर *</label>
+      <input type="tel" id="booking-phone" required>
+
+      <label>Email / ईमेल</label>
+      <input type="email" id="booking-email">
+
+      <label>Select Tour Package / टूर पैकेज *</label>
+      <select id="booking-package" required>
+        <option value="">Select Package</option>
+      </select>
+
+      <label>Travel Date / यात्रा की तारीख *</label>
+      <input type="date" id="booking-date" required>
+
+      <label>Number of Guests / यात्रियों की संख्या *</label>
+      <input type="number" id="booking-guests" min="1" value="2" required>
+
+      <label>Vehicle Preference / गाड़ी चुनें</label>
+      <select id="booking-vehicle">
+        <option value="Car">Car</option>
+        <option value="Tempo Traveller">Tempo Traveller</option>
+        <option value="Not decided">Not decided</option>
+      </select>
+
+      <label>Message / अतिरिक्त जानकारी</label>
+      <textarea id="booking-message" rows="4"></textarea>
+
+      <button type="submit" class="btn">Submit Booking / बुकिंग भेजें</button>
+
+      <p id="booking-result"></p>
+
+    </form>
+  </div>
+</section>
+  <section class="contact" id="contact">
 <h2 class="heading" data-en="Contact & Book Your Tour" data-hi="संपर्क करें और टूर बुक करें">Contact & Book Your Tour</h2>
 <p><strong>RAJASTHAN TOUR WITH BSM</strong></p>
 <p>📍 Jaipur, Rajasthan, India</p>
